@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Карта Карелии</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://api-maps.yandex.ru/2.1/?apikey=666b4931-4557-443d-b348-2130450cf16f&lang=ru_RU"></script>
+<style>
+body, html { margin: 0; padding: 0; height: 100%; font-family: Arial, sans-serif; }
+#map { width: 100%; height: 100vh; }
+.panel { 
+position: absolute; top: 10px; left: 10px; 
+background: rgba(255,255,255,0.9); padding: 15px; border-radius: 10px;
+z-index: 1000; max-width: 300px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+.location { color: #0088cc; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="panel">
+<h3>🗺️ Маршрут по Карелии</h3>
+<p>📍 <span class="location">Определяем ваше местоположение...</span></p>
+<p><strong>Маршрут:</strong><br>
+Долина Зайцев → Гора Сампо →<br>
+Марциальные Воды → Вулкан Гирвас →<br>
+Водопад Кивач</p>
+</div>
+<div id="map"></div>
+
+<script>
+ymaps.ready(init);
+function init() {
+// Создаем карту
+var map = new ymaps.Map("map", {
+center: [62.5, 34.0], // Центр Карелии
+zoom: 7
+});
+
+// Получаем местоположение пользователя
+if (navigator.geolocation) {
+navigator.geolocation.getCurrentPosition(function(position) {
+var userLocation = [position.coords.latitude, position.coords.longitude];
+// Добавляем метку пользователя
+var userPlacemark = new ymaps.Placemark(userLocation, {
+balloonContent: '<strong>📍 Вы здесь!</strong><br>Начните отсюда свой маршрут'
+}, {
+preset: 'islands#blueCircleIcon',
+iconColor: '#0088cc'
+});
+map.geoObjects.add(userPlacemark);
+map.setCenter(userLocation, 9);
+// Обновляем текст в панели
+document.querySelector('.location').textContent = 
+'Широта: ' + position.coords.latitude.toFixed(4) + 
+', Долгота: ' + position.coords.longitude.toFixed(4);
+}, function(error) {
+document.querySelector('.location').textContent = 'Местоположение не определено';
+});
+}
+
+// Метки достопримечательностей с ТВОИМИ координатами
+var places = [
+{ 
+coords: [61.951633, 34.233897], // Долина Зайцев
+name: "Долина Зайцев", 
+description: "Таинственное место силы • Каменные лабиринты • Древние ритуалы" 
+},
+{ 
+coords: [62.039224, 34.096847], // Гора Сампо
+name: "Гора Сампо", 
+description: "Мифическая гора из эпоса Калевала • Панорамные виды • Место загадывания желаний" 
+},
+{ 
+coords: [62.157106, 33.894460], // Марциальные Воды
+name: "Марциальные Воды", 
+description: "Первый российский курорт • Целебные железистые источники • Исторические бани Петра I" 
+},
+{ 
+coords: [62.484776, 33.670096], // Вулкан Гирвас
+name: "Вулкан Гирвас", 
+description: "Древний палеовулкан • Возраст 2 млрд лет • Уникальные геологические образования" 
+},
+{ 
+coords: [62.1605, 33.5849], // Водопад Кивач
+name: "Водопад Кивач", 
+description: "Легендарный водопад • Заповедник • Второй по величине равнинный водопад Европы" 
+}
+];
+
+// Добавляем метки на карту
+places.forEach(function(place) {
+var placemark = new ymaps.Placemark(place.coords, {
+balloonContent: `
+<div style="padding: 10px;">
+<h3 style="margin: 0 0 10px 0; color: #0088cc;">${place.name}</h3>
+<p style="margin: 0;">${place.description}</p>
+</div>
+`
+}, {
+preset: 'islands#redIcon',
+iconColor: '#ff0000'
+});
+map.geoObjects.add(placemark);
+});
+
+// Добавляем линию маршрута с ТВОИМИ координатами
+var route = new ymaps.Polyline([
+[61.951633, 34.233897], // Долина Зайцев
+[62.039224, 34.096847], // Гора Сампо
+[62.157106, 33.894460], // Марциальные Воды
+[62.484776, 33.670096], // Вулкан Гирвас
+[62.1605, 33.5849] // Водопад Кивач
+], {
+hintContent: "Маршрут «Магическая Карелия»",
+balloonContent: "Полный маршрут экскурсии: 250 км"
+}, {
+strokeColor: "#0088cc",
+strokeWidth: 4,
+strokeOpacity: 0.7
+});
+
+map.geoObjects.add(route);
+// Добавляем масштаб и элементы управления
+map.controls.add('zoomControl');
+map.controls.add('typeSelector');
+map.controls.add('fullscreenControl');
+}
+</script>
+</body>
+</html>
